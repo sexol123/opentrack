@@ -39,6 +39,10 @@
 #include <QApplication>
 #include <qpa/qplatformnativeinterface.h>
 
+#ifdef __linux__
+#include "evdev-shortcuts.hpp"
+#endif
+
 #include "x11-keymap.hpp"
 
 #include <X11/Xlib.h>
@@ -130,6 +134,11 @@ class QxtX11Data {
 public:
     QxtX11Data()
     {
+        if (QGuiApplication::platformName() != QLatin1String("xcb"))
+        {
+            m_display = nullptr;
+            return;
+        }
         QPlatformNativeInterface *native = qApp->platformNativeInterface();
         void *display = native->nativeResourceForScreen(QByteArray("display"),
                                                         QGuiApplication::primaryScreen());
@@ -434,6 +443,12 @@ bool QxtGlobalShortcutPrivate::nativeEventFilter(const QByteArray & eventType,
 
 quint32 QxtGlobalShortcutPrivate::nativeModifiers(Qt::KeyboardModifiers modifiers)
 {
+    if (QGuiApplication::platformName() != QLatin1String("xcb"))
+    {
+        constexpr Qt::KeyboardModifiers mask =
+            Qt::ShiftModifier | Qt::ControlModifier | Qt::AltModifier | Qt::MetaModifier | Qt::KeypadModifier;
+        return quint32(modifiers & mask);
+    }
     modifiers = x11_mods_to_qt(filter_evil_mods(qt_mods_to_x11(modifiers)));
     return quint32(modifiers);
 }
@@ -445,12 +460,28 @@ quint32 QxtGlobalShortcutPrivate::nativeKeycode(Qt::Key key)
 
 bool QxtGlobalShortcutPrivate::registerShortcut(quint32 nativeKey, quint32 nativeMods)
 {
+    if (QGuiApplication::platformName() != QLatin1String("xcb"))
+    {
+#ifdef __linux__
+        (void)nativeKey;
+        (void)nativeMods;
+        return EvdevShortcutManager::instance().ensure_started();
+#else
+        return false;
+#endif
+    }
     QxtX11Data x11;
     return x11.isValid() && x11.grabKey(nativeKey, nativeMods);
 }
 
 bool QxtGlobalShortcutPrivate::unregisterShortcut(quint32 nativeKey, quint32 nativeMods)
 {
+    if (QGuiApplication::platformName() != QLatin1String("xcb"))
+    {
+        (void)nativeKey;
+        (void)nativeMods;
+        return true;
+    }
     QxtX11Data x11;
     return x11.isValid() && x11.ungrabKey(nativeKey, nativeMods);
 }
