@@ -11,7 +11,7 @@ This is a cross-platform fork of [opentrack/opentrack](https://github.com/opentr
 - **UI Language Switcher & Expanded European Locales (Cross-platform)**:
   - Replaced the localization toggle with a **Language (restart required)** selector in **Options** (`System default`, `English`, `Deutsch`, `Español`, `Français`, `Italiano`, `Nederlands`, `Polski`, `Português`, `Русский`, `Svenska`, `Українська`, `中文 (简体)`).
   - Added `es_ES`, `fr_FR`, `it_IT`, `pt_PT`, and `uk_UA` translations, completed core `ru_RU` translations, and made the preview labels (`TRACKING NOT STARTED` / `NO VIDEO`) translatable.
-- **NeuralNet Low-Light Boost (Cross-platform)**: Optional **Low-light boost** selector (**Off**, **Auto**, **Always on**) in **NeuralNet** tracker settings applying gamma correction + local contrast (CLAHE) to both the face localizer and pose estimator for better tracking in dark rooms.
+- **NeuralNet Low-Light Boost (Cross-platform)**: Dedicated **Low-light boost** section in **NeuralNet** tracker settings with **Off / Auto / Always on** modes and manual sliders for **Gamma**, **Contrast (CLAHE)**, and **Auto threshold** for dark-room tracking.
 - **Ready-to-Use `ETS2_ATS2.ini` Preset**: Shipped in [`presets/ETS2_ATS2.ini`](presets/ETS2_ATS2.ini) (`neuralnet` + `accela` + `libevdev` + tray enabled; on Windows/macOS, switch Output to `freetrack` or your preferred protocol).
 
 ### Building & Installing on Linux

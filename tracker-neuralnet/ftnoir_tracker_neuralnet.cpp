@@ -382,13 +382,20 @@ bool NeuralNetTracker::detect()
                                            inference_time_ = inference_time;
                                        } };
 
+    const LowLightConfig ll_cfg{
+        int(settings_.low_light),
+        settings_.low_light_gamma / 100.0,
+        settings_.low_light_clahe / 10.0,
+        settings_.low_light_threshold,
+    };
+
     // If there is no past ROI from the localizer or if the match of its output
     // with the current ROI is too poor we have to run it again. This causes a
     // latency spike of maybe an additional 50%. But it only occurs when the user
     // moves his head far enough - or when the tracking ist lost ...
     if (!last_localizer_roi_ || !last_roi_ || iou(*last_localizer_roi_, *last_roi_) < 0.25)
     {
-        auto [p, rect] = localizer_->run(pyramid_.coarsest_greyscale(), int(settings_.low_light));
+        auto [p, rect] = localizer_->run(pyramid_.coarsest_greyscale(), ll_cfg);
         inference_time += localizer_->last_inference_time_millis();
         
         if (rect.height < 16 && rect.width < 16)
@@ -448,7 +455,7 @@ bool NeuralNetTracker::detect()
     
     const auto input_roi = scaled(*last_roi_, scale_factor);
 
-    auto face = poseestimator_->run(pyramid_.greyscale(input_depth), input_roi, int(settings_.low_light));
+    auto face = poseestimator_->run(pyramid_.greyscale(input_depth), input_roi, ll_cfg);
     inference_time += poseestimator_->last_inference_time_millis();
     
     if (!face)
@@ -832,6 +839,30 @@ NeuralNetDialog::NeuralNetDialog() : trans_calib_(1, 0)
         for (int k = 0; k < 3; ++k)
             ui_.low_light_mode->setItemData(k, modes[k]);
         tie_setting(settings_.low_light, ui_.low_light_mode);
+        auto bind_slider = [this](value<int>& val, QSlider* sl) {
+            sl->setValue(val);
+            connect(sl, &QSlider::valueChanged, this, [&val](int v) { val = v; });
+            connect(&val, value_::value_changed<int>(), sl, &QSlider::setValue);
+        };
+        bind_slider(settings_.low_light_gamma, ui_.low_light_gamma_slider);
+        bind_slider(settings_.low_light_clahe, ui_.low_light_clahe_slider);
+        bind_slider(settings_.low_light_threshold, ui_.low_light_threshold_slider);
+
+        auto update_ll_ui = [this]() {
+            const int m = ui_.low_light_mode->currentData().toInt();
+            const bool active = (m != low_light_off);
+            ui_.low_light_gamma_slider->setEnabled(active);
+            ui_.low_light_clahe_slider->setEnabled(active);
+            ui_.low_light_threshold_slider->setEnabled(m == low_light_auto);
+            ui_.low_light_gamma_value->setText(QString::number(ui_.low_light_gamma_slider->value() / 100.0, 'f', 2));
+            ui_.low_light_clahe_value->setText(QString::number(ui_.low_light_clahe_slider->value() / 10.0, 'f', 1));
+            ui_.low_light_threshold_value->setText(QString::number(ui_.low_light_threshold_slider->value()));
+        };
+        connect(ui_.low_light_mode, QOverload<int>::of(&QComboBox::currentIndexChanged), this, update_ll_ui);
+        connect(ui_.low_light_gamma_slider, &QSlider::valueChanged, this, update_ll_ui);
+        connect(ui_.low_light_clahe_slider, &QSlider::valueChanged, this, update_ll_ui);
+        connect(ui_.low_light_threshold_slider, &QSlider::valueChanged, this, update_ll_ui);
+        update_ll_ui();
     }
 
     connect(ui_.buttonBox, SIGNAL(accepted()), this, SLOT(doOK()));

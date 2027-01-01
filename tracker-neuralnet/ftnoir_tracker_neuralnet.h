@@ -100,6 +100,9 @@ struct Settings : opts
     value<QString> posenet_file{ b, "posenet-file", "head-pose-0.5-small.onnx" };
     value<bool> internal_filter_enabled{ b, "internal-filter-enabled", true };
     value<low_light_mode> low_light{ b, "low-light-mode", low_light_off };
+    value<int> low_light_gamma{ b, "low-light-gamma", 55 };
+    value<int> low_light_clahe{ b, "low-light-clahe", 20 };
+    value<int> low_light_threshold{ b, "low-light-threshold", 95 };
     Settings();
 };
 

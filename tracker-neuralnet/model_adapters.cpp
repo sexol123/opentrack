@@ -95,28 +95,50 @@ void normalize_brightness(const cv::Mat& frame, cv::Mat& out)
     frame.convertTo(out, CV_32F, alpha, beta);
 }
 
-static void enhance_low_light(const cv::Mat& src, cv::Mat& dst)
+static void enhance_low_light(const cv::Mat& src, cv::Mat& dst, double gamma, double clahe_clip)
 {
-    static const cv::Mat gamma_lut = []() {
-        cv::Mat lut(1, 256, CV_8U);
-        uchar* p = lut.ptr<uchar>();
-        for (int i = 0; i < 256; ++i)
-            p[i] = cv::saturate_cast<uchar>(std::pow(i / 255.0, 0.55) * 255.0);
-        return lut;
-    }();
-
-    thread_local cv::Ptr<cv::CLAHE> clahe = cv::createCLAHE(2.0, cv::Size(8, 8));
+    const cv::Mat* cur = &src;
     cv::Mat gamma_corrected;
-    cv::LUT(src, gamma_lut, gamma_corrected);
-    clahe->apply(gamma_corrected, dst);
+
+    if (gamma < 0.99)
+    {
+        thread_local int cached_gamma_pct = -1;
+        thread_local cv::Mat gamma_lut(1, 256, CV_8U);
+        const int gamma_pct = int(std::round(std::clamp(gamma, 0.2, 2.0) * 100.0));
+        if (cached_gamma_pct != gamma_pct)
+        {
+            cached_gamma_pct = gamma_pct;
+            const double g = gamma_pct / 100.0;
+            uchar* p = gamma_lut.ptr<uchar>();
+            for (int i = 0; i < 256; ++i)
+                p[i] = cv::saturate_cast<uchar>(std::pow(i / 255.0, g) * 255.0);
+        }
+        cv::LUT(src, gamma_lut, gamma_corrected);
+        cur = &gamma_corrected;
+    }
+
+    if (clahe_clip > 0.05)
+    {
+        thread_local cv::Ptr<cv::CLAHE> clahe = cv::createCLAHE(2.0, cv::Size(8, 8));
+        clahe->setClipLimit(std::clamp(clahe_clip, 0.1, 10.0));
+        clahe->apply(*cur, dst);
+    }
+    else if (cur == &gamma_corrected)
+    {
+        dst = std::move(gamma_corrected);
+    }
+    else
+    {
+        src.copyTo(dst);
+    }
 }
 
-static bool should_apply_low_light(const cv::Mat& frame, int mode)
+static bool should_apply_low_light(const cv::Mat& frame, const LowLightConfig& cfg)
 {
-    if (mode == 2)
+    if (cfg.mode == 2)
         return true;
-    if (mode == 1)
-        return find_input_intensity_quantile(frame, 90) < 95;
+    if (cfg.mode == 1)
+        return find_input_intensity_quantile(frame, 90) < cfg.threshold;
     return false;
 }
 
@@ -133,14 +155,14 @@ Localizer::Localizer(Ort::MemoryInfo& allocator_info, Ort::Session&& session)
     output_val_ = Ort::Value::CreateTensor<float>(allocator_info, results_.data(), results_.size(), output_shape, 2);
 }
 
-std::pair<float, cv::Rect2f> Localizer::run(const cv::Mat& frame, int low_light_mode)
+std::pair<float, cv::Rect2f> Localizer::run(const cv::Mat& frame, const LowLightConfig& low_light)
 {
     auto p = input_mat_.ptr(0);
 
     cv::resize(frame, scaled_frame_, { INPUT_IMG_WIDTH, INPUT_IMG_HEIGHT }, 0, 0, cv::INTER_AREA);
-    if (should_apply_low_light(scaled_frame_, low_light_mode))
+    if (should_apply_low_light(scaled_frame_, low_light))
     {
-        enhance_low_light(scaled_frame_, enhanced_frame_);
+        enhance_low_light(scaled_frame_, enhanced_frame_, low_light.gamma, low_light.clahe);
         normalize_brightness(enhanced_frame_, input_mat_);
     }
     else
@@ -300,7 +322,7 @@ PoseEstimator::PoseEstimator(Ort::MemoryInfo& allocator_info, Ort::Session&& ses
     assert(output_names_.size() == output_val_.size());
 }
 
-std::optional<PoseEstimator::Face> PoseEstimator::run(const cv::Mat& frame, const cv::Rect& box, int low_light_mode)
+std::optional<PoseEstimator::Face> PoseEstimator::run(const cv::Mat& frame, const cv::Rect& box, const LowLightConfig& low_light)
 {
     cv::Mat cropped;
 
@@ -322,9 +344,9 @@ std::optional<PoseEstimator::Face> PoseEstimator::run(const cv::Mat& frame, cons
 
     cv::resize(cropped, scaled_frame_, scaled_frame_.size(), 0, 0, cv::INTER_AREA);
 
-    if (should_apply_low_light(scaled_frame_, low_light_mode))
+    if (should_apply_low_light(scaled_frame_, low_light))
     {
-        enhance_low_light(scaled_frame_, enhanced_frame_);
+        enhance_low_light(scaled_frame_, enhanced_frame_, low_light.gamma, low_light.clahe);
         normalize_brightness(enhanced_frame_, input_mat_);
     }
     else
