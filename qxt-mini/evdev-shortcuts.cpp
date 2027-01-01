@@ -6,6 +6,11 @@
 #include <QDebug>
 #include <QDir>
 #include <QFileInfo>
+#include <QSettings>
+#include <QStandardPaths>
+
+#include <xkbcommon/xkbcommon.h>
+#include <xkbcommon/xkbcommon-keysyms.h>
 
 #include <cerrno>
 #include <cstring>
@@ -196,6 +201,61 @@ KeyPair evdev_code_to_qt(quint16 code)
     }
 }
 
+Qt::Key xkb_sym_to_qt(xkb_keysym_t sym)
+{
+    if (sym >= XKB_KEY_a && sym <= XKB_KEY_z)
+        return Qt::Key(Qt::Key_A + (sym - XKB_KEY_a));
+    if (sym >= XKB_KEY_A && sym <= XKB_KEY_Z)
+        return Qt::Key(Qt::Key_A + (sym - XKB_KEY_A));
+    if (sym >= 0x20 && sym <= 0x7e)
+        return Qt::Key(sym);
+    if (sym >= 0xa0 && sym <= 0xff)
+        return Qt::Key(sym);
+    if (sym >= XKB_KEY_F1 && sym <= XKB_KEY_F24)
+        return Qt::Key(Qt::Key_F1 + (sym - XKB_KEY_F1));
+
+    switch (sym)
+    {
+    case XKB_KEY_Escape:    return Qt::Key_Escape;
+    case XKB_KEY_Tab:       return Qt::Key_Tab;
+    case XKB_KEY_BackSpace: return Qt::Key_Backspace;
+    case XKB_KEY_Return:    return Qt::Key_Return;
+    case XKB_KEY_KP_Enter:  return Qt::Key_Enter;
+    case XKB_KEY_Insert:    return Qt::Key_Insert;
+    case XKB_KEY_Delete:    return Qt::Key_Delete;
+    case XKB_KEY_Home:      return Qt::Key_Home;
+    case XKB_KEY_End:       return Qt::Key_End;
+    case XKB_KEY_Page_Up:   return Qt::Key_PageUp;
+    case XKB_KEY_Page_Down: return Qt::Key_PageDown;
+    case XKB_KEY_Left:      return Qt::Key_Left;
+    case XKB_KEY_Up:        return Qt::Key_Up;
+    case XKB_KEY_Right:     return Qt::Key_Right;
+    case XKB_KEY_Down:      return Qt::Key_Down;
+    case XKB_KEY_Pause:     return Qt::Key_Pause;
+    case XKB_KEY_Scroll_Lock: return Qt::Key_ScrollLock;
+    case XKB_KEY_Print:     return Qt::Key_Print;
+    case XKB_KEY_Caps_Lock: return Qt::Key_CapsLock;
+    case XKB_KEY_Num_Lock:  return Qt::Key_NumLock;
+    case XKB_KEY_KP_0:      return Qt::Key_0;
+    case XKB_KEY_KP_1:      return Qt::Key_1;
+    case XKB_KEY_KP_2:      return Qt::Key_2;
+    case XKB_KEY_KP_3:      return Qt::Key_3;
+    case XKB_KEY_KP_4:      return Qt::Key_4;
+    case XKB_KEY_KP_5:      return Qt::Key_5;
+    case XKB_KEY_KP_6:      return Qt::Key_6;
+    case XKB_KEY_KP_7:      return Qt::Key_7;
+    case XKB_KEY_KP_8:      return Qt::Key_8;
+    case XKB_KEY_KP_9:      return Qt::Key_9;
+    case XKB_KEY_KP_Decimal:  return Qt::Key_Period;
+    case XKB_KEY_KP_Add:      return Qt::Key_Plus;
+    case XKB_KEY_KP_Subtract: return Qt::Key_Minus;
+    case XKB_KEY_KP_Multiply: return Qt::Key_Asterisk;
+    case XKB_KEY_KP_Divide:   return Qt::Key_Slash;
+    default:
+        return Qt::Key(0);
+    }
+}
+
 } // namespace
 
 EvdevShortcutManager& EvdevShortcutManager::instance()
@@ -218,6 +278,76 @@ EvdevShortcutManager::~EvdevShortcutManager()
             ::close(dev->fd);
     }
     devices_.clear();
+
+    if (xkb_keymap_)
+        xkb_keymap_unref(xkb_keymap_);
+    if (xkb_ctx_)
+        xkb_context_unref(xkb_ctx_);
+}
+
+void EvdevShortcutManager::init_xkb()
+{
+    if (xkb_keymap_)
+        return;
+
+    xkb_ctx_ = xkb_context_new(XKB_CONTEXT_NO_FLAGS);
+    if (!xkb_ctx_)
+        return;
+
+    QByteArray layout_bytes, variant_bytes, model_bytes;
+    xkb_rule_names names {};
+    names.rules = "evdev";
+
+    const QString kxkbrc = QStandardPaths::locate(QStandardPaths::ConfigLocation, QStringLiteral("kxkbrc"));
+    if (!kxkbrc.isEmpty())
+    {
+        QSettings cfg(kxkbrc, QSettings::IniFormat);
+        cfg.beginGroup(QStringLiteral("Layout"));
+        const QString layouts = cfg.value(QStringLiteral("LayoutList")).toString();
+        const QString variants = cfg.value(QStringLiteral("VariantList")).toString();
+        const QString model = cfg.value(QStringLiteral("Model")).toString();
+        if (!layouts.isEmpty())
+        {
+            layout_bytes = layouts.toUtf8();
+            names.layout = layout_bytes.constData();
+        }
+        if (!variants.isEmpty())
+        {
+            variant_bytes = variants.toUtf8();
+            names.variant = variant_bytes.constData();
+        }
+        if (!model.isEmpty())
+        {
+            model_bytes = model.toUtf8();
+            names.model = model_bytes.constData();
+        }
+    }
+
+    xkb_keymap_ = xkb_keymap_new_from_names(xkb_ctx_,
+                                            names.layout ? &names : nullptr,
+                                            XKB_KEYMAP_COMPILE_NO_FLAGS);
+    if (!xkb_keymap_)
+        xkb_keymap_ = xkb_keymap_new_from_names(xkb_ctx_, nullptr, XKB_KEYMAP_COMPILE_NO_FLAGS);
+}
+
+Qt::Key EvdevShortcutManager::translate_key(quint16 evdev_code, bool& is_keypad) const
+{
+    const KeyPair fallback = evdev_code_to_qt(evdev_code);
+    is_keypad = fallback.keypad;
+
+    if (xkb_keymap_)
+    {
+        const xkb_keysym_t* syms = nullptr;
+        const int n = xkb_keymap_key_get_syms_by_level(xkb_keymap_, xkb_keycode_t(evdev_code) + 8, 0, 0, &syms);
+        if (n > 0 && syms)
+        {
+            const Qt::Key k = xkb_sym_to_qt(syms[0]);
+            if (k != Qt::Key(0))
+                return k;
+        }
+    }
+
+    return fallback.key;
 }
 
 bool EvdevShortcutManager::ensure_started()
@@ -225,6 +355,7 @@ bool EvdevShortcutManager::ensure_started()
     if (!started_)
     {
         started_ = true;
+        init_xkb();
         dir_watcher_.addPath(QStringLiteral("/dev/input"));
         scan_devices();
     }
@@ -334,8 +465,9 @@ void EvdevShortcutManager::on_readable(int fd)
             continue;
         }
 
-        const KeyPair kp = evdev_code_to_qt(ev.code);
-        if (kp.key == Qt::Key(0))
+        bool is_keypad = false;
+        const Qt::Key qt_key = translate_key(ev.code, is_keypad);
+        if (qt_key == Qt::Key(0))
             continue;
 
         Qt::KeyboardModifiers combined_mods = Qt::NoModifier;
@@ -344,10 +476,10 @@ void EvdevShortcutManager::on_readable(int fd)
             if (d)
                 combined_mods |= d->mods;
         }
-        if (kp.keypad)
+        if (is_keypad)
             combined_mods |= Qt::KeypadModifier;
 
-        QxtGlobalShortcutPrivate::activateShortcut(quint32(kp.key), quint32(combined_mods), is_down);
+        QxtGlobalShortcutPrivate::activateShortcut(quint32(qt_key), quint32(combined_mods), is_down);
     }
 }
 
