@@ -84,10 +84,14 @@ jobs:
     - name: Install opencv (Windows)
       uses: cvpkg/opencv-action@main
       with:
-        opencv_tag: '4.x'
-        BUILD_LIST: 'core,imgcodecs,imgproc,video,videoio,calib3d,highgui'
+        opencv_tag: '5.x'
+        BUILD_LIST: 'core,imgcodecs,imgproc,video,videoio,calib,geometry,highgui'
         BUILD_SHARED_LIBS: 'OFF'
         BUILD_WITH_STATIC_CRT: 'OFF'
+      env:
+        # Names no program, so OpenCV's check_language(ASM) fails. Otherwise it
+        # finds MinGW's cc, and CMake sets MINGW in this MSVC build.
+        ASM: none
       if: matrix.os == 'windows-latest'
 
     - name: Install opencv (macOS)
@@ -103,6 +107,12 @@ jobs:
         target: 'desktop'
         #use-official: true
       if: matrix.os != 'ubuntu-latest'
+
+    - name: Configure aruco
+      run: ${{matrix.cmake}} -GNinja -S ${{github.workspace}}/opentrack-depends/aruco -B ${{github.workspace}}/opentrack-depends/aruco/build -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}} -DOpenCV_STATIC=ON -DOpenCV_DIR="${{github.workspace}}/artifacts/opencv/5.x/windows-x64"
+
+    - name: Build aruco
+      run: ${{matrix.cmake}} --build ${{github.workspace}}/opentrack-depends/aruco/build --target aruco
 
     - name: Configure
       run: ${{matrix.cmake}} -GNinja -S ${{github.workspace}}/ -B ${{github.workspace}}/build -DCMAKE_BUILD_TYPE=${{env.BUILD_TYPE}} -DQt6_DIR="${{env.QT_ROOT_DIR}}/lib/cmake/Qt6" -DONNXRuntime_DIR=/usr/lib/cmake/onnxruntime
