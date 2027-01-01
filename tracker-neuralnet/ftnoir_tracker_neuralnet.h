@@ -56,6 +56,13 @@ enum fps_choices
     fps_MAX,
 };
 
+enum low_light_mode : int
+{
+    low_light_off    = 0,
+    low_light_auto   = 1,
+    low_light_always = 2,
+};
+
 struct resolution_tuple
 {
     int width;
@@ -92,7 +99,7 @@ struct Settings : opts
     value<double> deadzone_hardness{ b, "deadzone-hardness", 1.5 };
     value<QString> posenet_file{ b, "posenet-file", "head-pose-0.5-small.onnx" };
     value<bool> internal_filter_enabled{ b, "internal-filter-enabled", true };
-    value<bool> low_light_boost{ b, "low-light-boost", false };
+    value<low_light_mode> low_light{ b, "low-light-mode", low_light_off };
     Settings();
 };
 

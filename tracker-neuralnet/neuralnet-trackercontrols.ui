@@ -323,13 +323,32 @@ Don't roll or change position.</string>
          </widget>
         </item>
         <item>
-         <widget class="QCheckBox" name="low_light_boost">
-          <property name="toolTip">
-           <string>Apply gamma and local contrast (CLAHE) enhancement before inference to improve tracking in dark rooms.</string>
-          </property>
+         <widget class="QLabel" name="label_low_light">
           <property name="text">
            <string>Low-light boost</string>
           </property>
+         </widget>
+        </item>
+        <item>
+         <widget class="QComboBox" name="low_light_mode">
+          <property name="toolTip">
+           <string>Apply gamma and local contrast (CLAHE) enhancement before inference to improve tracking in dark rooms.</string>
+          </property>
+          <item>
+           <property name="text">
+            <string>Off</string>
+           </property>
+          </item>
+          <item>
+           <property name="text">
+            <string>Auto</string>
+           </property>
+          </item>
+          <item>
+           <property name="text">
+            <string>Always on</string>
+           </property>
+          </item>
          </widget>
         </item>
         <item>

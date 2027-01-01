@@ -22,7 +22,7 @@ public:
 
     // Returns bounding wrt image coordinate of the input image
     // The preceeding float is the score for being a face normalized to [0,1].
-    std::pair<float, cv::Rect2f> run(const cv::Mat& frame, bool low_light = false);
+    std::pair<float, cv::Rect2f> run(const cv::Mat& frame, int low_light_mode = 0);
 
     double last_inference_time_millis() const;
 
@@ -56,7 +56,7 @@ public:
      * Coordinates are defined wrt. the image space of the input `frame`.
      * X goes right, Z (depth) into the image, Y points down (like pixel coordinates values increase from top to bottom)
      */
-    std::optional<Face> run(const cv::Mat& frame, const cv::Rect& box, bool low_light = false);
+    std::optional<Face> run(const cv::Mat& frame, const cv::Rect& box, int low_light_mode = 0);
     // Returns an image compatible with the 'frame' image for displaying.
     cv::Mat last_network_input() const;
     double last_inference_time_millis() const;
