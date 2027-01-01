@@ -22,7 +22,7 @@ public:
 
     // Returns bounding wrt image coordinate of the input image
     // The preceeding float is the score for being a face normalized to [0,1].
-    std::pair<float, cv::Rect2f> run(const cv::Mat& frame);
+    std::pair<float, cv::Rect2f> run(const cv::Mat& frame, bool low_light = false);
 
     double last_inference_time_millis() const;
 
@@ -31,7 +31,7 @@ private:
     inline static constexpr int INPUT_IMG_HEIGHT = 224;
     Ort::Session session_{ nullptr };
     // Inputs / outputs
-    cv::Mat scaled_frame_{}, input_mat_{};
+    cv::Mat scaled_frame_{}, enhanced_frame_{}, input_mat_{};
     Ort::Value input_val_{ nullptr }, output_val_{ nullptr };
     std::array<float, 5> results_;
     double last_inference_time_ = 0;
@@ -56,7 +56,7 @@ public:
      * Coordinates are defined wrt. the image space of the input `frame`.
      * X goes right, Z (depth) into the image, Y points down (like pixel coordinates values increase from top to bottom)
      */
-    std::optional<Face> run(const cv::Mat& frame, const cv::Rect& box);
+    std::optional<Face> run(const cv::Mat& frame, const cv::Rect& box, bool low_light = false);
     // Returns an image compatible with the 'frame' image for displaying.
     cv::Mat last_network_input() const;
     double last_inference_time_millis() const;
@@ -69,7 +69,7 @@ private:
     Ort::Session session_{ nullptr };  // ONNX's runtime context for running the model
     mutable Ort::Allocator allocator_; // Memory allocator for tensors
     // Inputs
-    cv::Mat scaled_frame_{}, input_mat_{};   // Input. One is the original crop, the other is rescaled (?)
+    cv::Mat scaled_frame_{}, enhanced_frame_{}, input_mat_{};   // Input. One is the original crop, the other is rescaled (?)
     std::vector<Ort::Value> input_val_;      // Tensors to put into the model
     std::vector<std::string> input_names_;   // Refers to the names in the onnx model.
     std::vector<const char*> input_c_names_; // Refers to the C names in the onnx model.

@@ -92,6 +92,7 @@ struct Settings : opts
     value<double> deadzone_hardness{ b, "deadzone-hardness", 1.5 };
     value<QString> posenet_file{ b, "posenet-file", "head-pose-0.5-small.onnx" };
     value<bool> internal_filter_enabled{ b, "internal-filter-enabled", true };
+    value<bool> low_light_boost{ b, "low-light-boost", false };
     Settings();
 };
 

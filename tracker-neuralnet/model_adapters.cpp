@@ -95,6 +95,22 @@ void normalize_brightness(const cv::Mat& frame, cv::Mat& out)
     frame.convertTo(out, CV_32F, alpha, beta);
 }
 
+static void enhance_low_light(const cv::Mat& src, cv::Mat& dst)
+{
+    static const cv::Mat gamma_lut = []() {
+        cv::Mat lut(1, 256, CV_8U);
+        uchar* p = lut.ptr<uchar>();
+        for (int i = 0; i < 256; ++i)
+            p[i] = cv::saturate_cast<uchar>(std::pow(i / 255.0, 0.55) * 255.0);
+        return lut;
+    }();
+
+    thread_local cv::Ptr<cv::CLAHE> clahe = cv::createCLAHE(2.0, cv::Size(8, 8));
+    cv::Mat gamma_corrected;
+    cv::LUT(src, gamma_lut, gamma_corrected);
+    clahe->apply(gamma_corrected, dst);
+}
+
 Localizer::Localizer(Ort::MemoryInfo& allocator_info, Ort::Session&& session)
     : session_{ std::move(session) }, scaled_frame_(INPUT_IMG_HEIGHT, INPUT_IMG_WIDTH, CV_8U), input_mat_(INPUT_IMG_HEIGHT, INPUT_IMG_WIDTH, CV_32F)
 {
@@ -108,12 +124,20 @@ Localizer::Localizer(Ort::MemoryInfo& allocator_info, Ort::Session&& session)
     output_val_ = Ort::Value::CreateTensor<float>(allocator_info, results_.data(), results_.size(), output_shape, 2);
 }
 
-std::pair<float, cv::Rect2f> Localizer::run(const cv::Mat& frame)
+std::pair<float, cv::Rect2f> Localizer::run(const cv::Mat& frame, bool low_light)
 {
     auto p = input_mat_.ptr(0);
 
     cv::resize(frame, scaled_frame_, { INPUT_IMG_WIDTH, INPUT_IMG_HEIGHT }, 0, 0, cv::INTER_AREA);
-    scaled_frame_.convertTo(input_mat_, CV_32F, 1. / 255., -0.5);
+    if (low_light)
+    {
+        enhance_low_light(scaled_frame_, enhanced_frame_);
+        normalize_brightness(enhanced_frame_, input_mat_);
+    }
+    else
+    {
+        scaled_frame_.convertTo(input_mat_, CV_32F, 1. / 255., -0.5);
+    }
 
     assert(input_mat_.ptr(0) == p);
     assert(!input_mat_.empty() && input_mat_.isContinuous());
@@ -267,7 +291,7 @@ PoseEstimator::PoseEstimator(Ort::MemoryInfo& allocator_info, Ort::Session&& ses
     assert(output_names_.size() == output_val_.size());
 }
 
-std::optional<PoseEstimator::Face> PoseEstimator::run(const cv::Mat& frame, const cv::Rect& box)
+std::optional<PoseEstimator::Face> PoseEstimator::run(const cv::Mat& frame, const cv::Rect& box, bool low_light)
 {
     cv::Mat cropped;
 
@@ -289,7 +313,15 @@ std::optional<PoseEstimator::Face> PoseEstimator::run(const cv::Mat& frame, cons
 
     cv::resize(cropped, scaled_frame_, scaled_frame_.size(), 0, 0, cv::INTER_AREA);
 
-    normalize_brightness(scaled_frame_, input_mat_);
+    if (low_light)
+    {
+        enhance_low_light(scaled_frame_, enhanced_frame_);
+        normalize_brightness(enhanced_frame_, input_mat_);
+    }
+    else
+    {
+        normalize_brightness(scaled_frame_, input_mat_);
+    }
 
     assert(input_mat_.ptr(0) == p);
     assert(!input_mat_.empty() && input_mat_.isContinuous());
