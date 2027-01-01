@@ -79,31 +79,17 @@ chmod +x ~/.local/bin/opentrack
 
 ---
 
-## Intro
+## Upstream Project
 
-opentrack is a program for tracking user's head rotation and transmitting it to flight simulation software and military-themed video games. Project home is located at <<https://github.com/opentrack/opentrack>>.
-
-Looking for **railway planning software**? <<https://opentrack.ch>> had the name `opentrack` first. Apologies for the long-standing naming conflict.
-
-For the latest **downloads** visit <<https://github.com/opentrack/opentrack/releases>> Download an `.exe` installer or a `.7z` archive. Currently installers and portable versions for Windows are available for each release. It supports [USB stick truly "portable" installations](https://github.com/opentrack/opentrack/wiki/portable-mode-for-USB-sticks)
-
-Please first refer to <<https://github.com/opentrack/opentrack/wiki>>
-for [new user guide](https://github.com/opentrack/opentrack/wiki/Quick-Start-Guide-(WIP)), [frequent answers](https://github.com/opentrack/opentrack/wiki/common-issues), specific tracker/filter
-documentation. See also the [gameplay video](https://www.youtube.com/watch?v=XI73ul_FnBI) with opentrack set up.
-
-## Usage
-
-`opentrack` is an application dedicated to tracking user's head
-movements and relaying the information to games and flight simulation
-software.
-
-`opentrack` allows for output shaping, filtering, and operating with many input and output devices and protocols; the codebase runs Microsoft Windows, Apple OSX (currently unmaintained), and GNU/Linux.
-
-Don't be afraid to submit an **issue/feature request** if you have any problems! We're a friendly bunch.
+This fork is based on [opentrack/opentrack](https://github.com/opentrack/opentrack).  
+If you are looking for the original upstream version, official Windows `.exe`/`.7z` releases, or the general user wiki, please visit the upstream repository:
+- Upstream repo: <<https://github.com/opentrack/opentrack>>
+- Official releases (Windows): <<https://github.com/opentrack/opentrack/releases>>
+- Wiki & Quick Start Guide: <<https://github.com/opentrack/opentrack/wiki>>
 
 ### Alpha Spectrum filter tuning
 
-For the new Alpha Spectrum filter parameter guide, see [filter-alpha-spectrum/README.md](filter-alpha-spectrum/README.md).
+For the Alpha Spectrum filter parameter guide, see [filter-alpha-spectrum/README.md](filter-alpha-spectrum/README.md).
 
 ## Tracking input
 
@@ -187,12 +173,4 @@ Almost all code is licensed under the [ISC license](https://en.wikipedia.org/wik
 See [WARRANTY.txt](WARRANTY.txt) for applying warranty terms (that is, disclaiming possible pre-existing warranty) that are in force unless the software author specifies their own warranty terms. In short, we disclaim all possible warranty and aren't responsible for any possible damage or losses.
 
 The code is held to a high-quality standard and written with utmost care; consider this a promise without legal value. Despite doing the best we can not to injure users' equipment, software developers don't want to be dragged to courts for imagined or real issues. Disclaiming warranty is a standard practice in the field, even for expensive software like operating systems.
-
-## Building opentrack from source
-
-On Windows, use either mingw-w64 or MS Visual Studio 2015 Update 3/newer. On other platforms use GNU or LLVM. Refer to [Visual C++ 2015 build instructions](https://github.com/opentrack/opentrack/wiki/Building-under-MS-Visual-C---2017-and-later).
-
-On Linux, see [our wiki's Linux build instructions](https://github.com/opentrack/opentrack/wiki/Building-on-Linux).
-
-On macOS, see [docs/macos-build.md](docs/macos-build.md).
 
