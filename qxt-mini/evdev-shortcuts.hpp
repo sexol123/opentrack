@@ -9,6 +9,9 @@
 #include <Qt>
 #include <memory>
 
+struct xkb_context;
+struct xkb_keymap;
+
 class EvdevShortcutManager final : public QObject
 {
 public:
@@ -21,6 +24,8 @@ private:
     explicit EvdevShortcutManager(QObject* parent = nullptr);
     ~EvdevShortcutManager() override;
 
+    void init_xkb();
+    Qt::Key translate_key(quint16 evdev_code, bool& is_keypad) const;
     void scan_devices();
     void open_device(const QString& path);
     void close_device(int fd);
@@ -36,6 +41,8 @@ private:
 
     QHash<int, std::shared_ptr<Device>> devices_;
     QFileSystemWatcher dir_watcher_;
+    xkb_context* xkb_ctx_ = nullptr;
+    xkb_keymap* xkb_keymap_ = nullptr;
     bool started_ = false;
     bool warned_no_access_ = false;
 };
