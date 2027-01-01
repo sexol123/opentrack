@@ -5,9 +5,11 @@
 
 #include <QDebug>
 #include <QDir>
+#include <QFile>
 #include <QFileInfo>
 #include <QSettings>
 #include <QStandardPaths>
+#include <QTextStream>
 
 #include <xkbcommon/xkbcommon.h>
 #include <xkbcommon/xkbcommon-keysyms.h>
@@ -251,6 +253,11 @@ Qt::Key xkb_sym_to_qt(xkb_keysym_t sym)
     case XKB_KEY_KP_Subtract: return Qt::Key_Minus;
     case XKB_KEY_KP_Multiply: return Qt::Key_Asterisk;
     case XKB_KEY_KP_Divide:   return Qt::Key_Slash;
+    case XKB_KEY_dead_circumflex: return Qt::Key_AsciiCircum;
+    case XKB_KEY_dead_grave:      return Qt::Key_QuoteLeft;
+    case XKB_KEY_dead_acute:      return Qt::Key_acute;
+    case XKB_KEY_dead_tilde:      return Qt::Key_AsciiTilde;
+    case XKB_KEY_dead_diaeresis:  return Qt::Key_diaeresis;
     default:
         return Qt::Key(0);
     }
@@ -322,6 +329,36 @@ void EvdevShortcutManager::init_xkb()
             names.model = model_bytes.constData();
         }
     }
+    else if (qEnvironmentVariableIsEmpty("XKB_DEFAULT_LAYOUT"))
+    {
+        QFile kbd(QStringLiteral("/etc/default/keyboard"));
+        if (kbd.open(QIODevice::ReadOnly | QIODevice::Text))
+        {
+            QTextStream in(&kbd);
+            while (!in.atEnd())
+            {
+                const QString line = in.readLine().trimmed();
+                if (line.startsWith(QLatin1String("XKBLAYOUT=")))
+                {
+                    layout_bytes = line.mid(10).remove(QLatin1Char('"')).toUtf8();
+                    if (!layout_bytes.isEmpty())
+                        names.layout = layout_bytes.constData();
+                }
+                else if (line.startsWith(QLatin1String("XKBVARIANT=")))
+                {
+                    variant_bytes = line.mid(11).remove(QLatin1Char('"')).toUtf8();
+                    if (!variant_bytes.isEmpty())
+                        names.variant = variant_bytes.constData();
+                }
+                else if (line.startsWith(QLatin1String("XKBMODEL=")))
+                {
+                    model_bytes = line.mid(9).remove(QLatin1Char('"')).toUtf8();
+                    if (!model_bytes.isEmpty())
+                        names.model = model_bytes.constData();
+                }
+            }
+        }
+    }
 
     xkb_keymap_ = xkb_keymap_new_from_names(xkb_ctx_,
                                             names.layout ? &names : nullptr,
@@ -337,13 +374,17 @@ Qt::Key EvdevShortcutManager::translate_key(quint16 evdev_code, bool& is_keypad)
 
     if (xkb_keymap_)
     {
-        const xkb_keysym_t* syms = nullptr;
-        const int n = xkb_keymap_key_get_syms_by_level(xkb_keymap_, xkb_keycode_t(evdev_code) + 8, 0, 0, &syms);
-        if (n > 0 && syms)
+        const xkb_layout_index_t num_layouts = xkb_keymap_num_layouts(xkb_keymap_);
+        for (xkb_layout_index_t layout = 0; layout < num_layouts; ++layout)
         {
-            const Qt::Key k = xkb_sym_to_qt(syms[0]);
-            if (k != Qt::Key(0))
-                return k;
+            const xkb_keysym_t* syms = nullptr;
+            const int n = xkb_keymap_key_get_syms_by_level(xkb_keymap_, xkb_keycode_t(evdev_code) + 8, layout, 0, &syms);
+            if (n > 0 && syms)
+            {
+                const Qt::Key k = xkb_sym_to_qt(syms[0]);
+                if (k != Qt::Key(0))
+                    return k;
+            }
         }
     }
 
