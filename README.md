@@ -15,19 +15,61 @@ This is a Linux-focused fork of [opentrack/opentrack](https://github.com/opentra
 
 ### Building & Installing on Linux
 
+#### 1. Install build dependencies
+
+- **Debian / Ubuntu / PikaOS**:
+  ```bash
+  sudo apt update && sudo apt install -y \
+    git cmake g++ pkg-config \
+    qt6-base-dev qt6-base-private-dev qt6-tools-dev qt6-tools-dev-tools \
+    libopencv-dev libevdev-dev libproc2-dev libx11-dev libxcb1-dev
+  ```
+- **Fedora**:
+  ```bash
+  sudo dnf install -y \
+    git cmake gcc-c++ pkgconf-pkg-config \
+    qt6-qtbase-devel qt6-qtbase-private-devel qt6-qttools-devel \
+    opencv-devel libevdev-devel procps-ng-devel libX11-devel libxcb-devel
+  ```
+- **Arch Linux**:
+  ```bash
+  sudo pacman -S --needed \
+    git base-devel cmake pkgconf \
+    qt6-base qt6-tools opencv libevdev procps-ng libx11 libxcb
+  ```
+
+#### 2. Clone, build, and install
+
 ```bash
 git clone https://github.com/sexol123/opentrack.git
 cd opentrack
-cmake -B build -DCMAKE_BUILD_TYPE=RELEASE
+cmake -B build -DCMAKE_BUILD_TYPE=RELEASE -DCMAKE_INSTALL_PREFIX="$HOME/Applications/OpenTrack"
 cmake --build build --target install -j"$(nproc)"
 ```
 
-The installed build is placed in `build/install/` (or your `CMAKE_INSTALL_PREFIX`).
-
-For Wayland global shortcuts and `libevdev` virtual joystick output, ensure your user has access to `/dev/input/event*` and `/dev/input/uinput`:
+*(Optionally, add a launcher in `~/.local/bin/opentrack`:)*
 ```bash
-sudo usermod -aG input "$USER"
+mkdir -p ~/.local/bin
+printf '#!/bin/sh\nexec "$HOME/Applications/OpenTrack/bin/opentrack" "$@"\n' > ~/.local/bin/opentrack
+chmod +x ~/.local/bin/opentrack
 ```
+
+#### 3. Permissions for Wayland global shortcuts & `libevdev`
+
+- **Wayland global shortcuts** (`/dev/input/event*`): add your user to the `input` group (re-login afterwards):
+  ```bash
+  sudo usermod -aG input "$USER"
+  ```
+- **`libevdev` virtual joystick** (`/dev/input/uinput`): if `/dev/input/uinput` is not writable by the `input` group, add a udev rule:
+  ```bash
+  echo 'KERNEL=="uinput", GROUP="input", MODE="0660"' | sudo tee /etc/udev/rules.d/99-uinput.rules
+  sudo udevadm control --reload-rules && sudo udevadm trigger /dev/input/uinput
+  ```
+
+#### 4. First launch
+
+1. Select **`ETS2_ATS2.ini`** in the **Profile** dropdown (pre-configured with `neuralnet`, `accela`, `libevdev`, tray enabled, and `-` / `.` hotkeys).
+2. Open **Options → Output** to set **Language** and **Tray icon** (**Default**, **Monochrome (Light)**, or **Monochrome (Dark)**).
 
 ### Repository Branches
 
