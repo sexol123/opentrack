@@ -115,8 +115,13 @@ bool QxtGlobalShortcutPrivate::unsetShortcut()
         qWarning() << "QxtGlobalShortcut failed to unregister:" << QKeySequence(key + mods).toString();
 #else
     using IT = decltype(shortcuts.end());
-    const auto pair = qMakePair(nativeKey, nativeMods);
+    auto pair = qMakePair(nativeKey, nativeMods);
     IT it = shortcuts.find(pair);
+    if (it == shortcuts.end() && (nativeMods & Qt::KeypadModifier))
+    {
+        pair = qMakePair(nativeKey, nativeMods & ~quint32(Qt::KeypadModifier));
+        it = shortcuts.find(pair);
+    }
     bool found = false;
     for (; it != shortcuts.end(); it++)
     {
@@ -143,8 +148,13 @@ void QxtGlobalShortcutPrivate::activateShortcut(quint32 nativeKey, quint32 nativ
 {
 #ifndef Q_OS_MAC
     using IT = decltype(shortcuts.end());
-    const auto pair = qMakePair(nativeKey, nativeMods);
+    auto pair = qMakePair(nativeKey, nativeMods);
     IT it = shortcuts.find(pair);
+    if (it == shortcuts.end() && (nativeMods & Qt::KeypadModifier))
+    {
+        pair = qMakePair(nativeKey, nativeMods & ~quint32(Qt::KeypadModifier));
+        it = shortcuts.find(pair);
+    }
 
     bool once = false;
 
