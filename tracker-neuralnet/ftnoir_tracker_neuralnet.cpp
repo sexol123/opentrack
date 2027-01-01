@@ -388,7 +388,7 @@ bool NeuralNetTracker::detect()
     // moves his head far enough - or when the tracking ist lost ...
     if (!last_localizer_roi_ || !last_roi_ || iou(*last_localizer_roi_, *last_roi_) < 0.25)
     {
-        auto [p, rect] = localizer_->run(pyramid_.coarsest_greyscale());
+        auto [p, rect] = localizer_->run(pyramid_.coarsest_greyscale(), settings_.low_light_boost);
         inference_time += localizer_->last_inference_time_millis();
         
         if (rect.height < 16 && rect.width < 16)
@@ -448,7 +448,7 @@ bool NeuralNetTracker::detect()
     
     const auto input_roi = scaled(*last_roi_, scale_factor);
 
-    auto face = poseestimator_->run(pyramid_.greyscale(input_depth), input_roi);
+    auto face = poseestimator_->run(pyramid_.greyscale(input_depth), input_roi, settings_.low_light_boost);
     inference_time += poseestimator_->last_inference_time_millis();
     
     if (!face)
@@ -827,6 +827,7 @@ NeuralNetDialog::NeuralNetDialog() : trans_calib_(1, 0)
     tie_setting(settings_.force_fps, ui_.cameraFPS);
     tie_setting(settings_.posenet_file, ui_.posenetFileDisplay);
     tie_setting(settings_.internal_filter_enabled, ui_.internal_filter_enabled);
+    tie_setting(settings_.low_light_boost, ui_.low_light_boost);
 
     connect(ui_.buttonBox, SIGNAL(accepted()), this, SLOT(doOK()));
     connect(ui_.buttonBox, SIGNAL(rejected()), this, SLOT(doCancel()));

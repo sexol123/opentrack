@@ -1,5 +1,4 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!DOCTYPE TS>
+<?xml version='1.0' encoding='utf-8'?>
 <TS version="2.1" language="ru_RU">
 <context>
     <name>Form</name>
@@ -37,7 +36,7 @@
     </message>
     <message>
         <source>Use only yaw and pitch while calibrating.
-Don&apos;t roll or change position.</source>
+Don't roll or change position.</source>
         <translation>Поворачивайте голову влево-вправо и наклоняйте вверх-вниз.
 Не наклоняйте набок и не смещайте голову в сторону.</translation>
     </message>
@@ -58,8 +57,16 @@ Don&apos;t roll or change position.</source>
         <translation>Вверх</translation>
     </message>
     <message>
+        <source>Apply gamma and local contrast (CLAHE) enhancement before inference to improve tracking in dark rooms.</source>
+        <translation>Применять гамма-коррекцию и локальный контраст (CLAHE) перед нейросетью для улучшения отслеживания в тёмной комнате.</translation>
+    </message>
+    <message>
+        <source>Low-light boost</source>
+        <translation>Усиление в темноте</translation>
+    </message>
+    <message>
         <source>Face Crop Options:</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished" />
     </message>
     <message>
         <source>MJPEG</source>
@@ -103,7 +110,7 @@ Don&apos;t roll or change position.</source>
     </message>
     <message>
         <source>Internal Noise Filter</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished" />
     </message>
     <message>
         <source>Zoom factor for the face region. Applied before the patch is fed into the pose estimation model. There is a sweet spot near 1.</source>
@@ -111,27 +118,27 @@ Don&apos;t roll or change position.</source>
     </message>
     <message>
         <source>Smoothing Alpha</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished" />
     </message>
     <message>
         <source>Show</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished" />
     </message>
     <message>
         <source>Zoom</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished" />
     </message>
     <message>
         <source>Select Pose Net ONNX</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished" />
     </message>
     <message>
         <source>&lt;the pose net file&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished" />
     </message>
     <message>
         <source>Select the pose network. Changes take affect on the next tracker start</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished" />
     </message>
 </context>
 <context>
@@ -172,11 +179,11 @@ Don&apos;t roll or change position.</source>
     </message>
     <message>
         <source>Select Pose Net ONNX</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished" />
     </message>
     <message>
         <source>ONNX Files (*.onnx)</source>
-        <translation type="unfinished"></translation>
+        <translation type="unfinished" />
     </message>
 </context>
 </TS>
