@@ -2,16 +2,16 @@
 
 # opentrack (Linux / Wayland Custom Fork)
 
-This is a Linux-focused fork of [opentrack/opentrack](https://github.com/opentrack/opentrack) (`custom-linux` branch), tailored for modern Linux desktops (KDE Plasma 6 / Wayland) and simulation games such as **Euro Truck Simulator 2** and **American Truck Simulator** via `neuralnet` + `accela` + `libevdev`.
+This is a cross-platform fork of [opentrack/opentrack](https://github.com/opentrack/opentrack) (`custom-linux` branch) with a primary focus on modern Linux desktops (KDE Plasma 6 / Wayland) and simulation games such as **Euro Truck Simulator 2** and **American Truck Simulator**, while retaining full Windows and macOS compatibility.
 
 ## What's Added in This Fork
 
-- **Wayland Global Shortcuts (`evdev`)**: Passive `/dev/input/event*` listener when running on Wayland (`QGuiApplication::platformName() != "xcb"`), supporting single keys (e.g. `-`, `.`), modifiers, and held shortcuts across fullscreen/Steam/Proton games without stealing keystrokes. *(Requires membership in the `input` group.)*
-- **Monochrome Tray Icon Options**: Choose between **Default**, **Monochrome (Light)**, and **Monochrome (Dark)** tray icons under **Options → Minimize to tray** to match dark or light desktop panels.
-- **UI Language Switcher & Expanded European Locales**:
+- **Wayland Global Shortcuts (`evdev`, Linux-only)**: Passive `/dev/input/event*` listener when running on Wayland (`QGuiApplication::platformName() != "xcb"`), supporting single keys (e.g. `-`, `.`), modifiers, and held shortcuts across fullscreen/Steam/Proton games without stealing keystrokes. *(Requires membership in the `input` group; X11, Windows, and macOS shortcut backends are untouched.)*
+- **Monochrome Tray Icon Options (Cross-platform)**: Choose between **Default**, **Monochrome (Light)**, and **Monochrome (Dark)** tray icons under **Options → Minimize to tray** to match dark or light desktop panels.
+- **UI Language Switcher & Expanded European Locales (Cross-platform)**:
   - Replaced the localization toggle with a **Language (restart required)** selector in **Options** (`System default`, `English`, `Deutsch`, `Español`, `Français`, `Italiano`, `Nederlands`, `Polski`, `Português`, `Русский`, `Svenska`, `Українська`, `中文 (简体)`).
   - Added `es_ES`, `fr_FR`, `it_IT`, `pt_PT`, and `uk_UA` translations, completed core `ru_RU` translations, and made the preview labels (`TRACKING NOT STARTED` / `NO VIDEO`) translatable.
-- **Ready-to-Use `ETS2_ATS2.ini` Preset**: Shipped in [`presets/ETS2_ATS2.ini`](presets/ETS2_ATS2.ini) (`neuralnet` + `accela` + `libevdev` + tray enabled).
+- **Ready-to-Use `ETS2_ATS2.ini` Preset**: Shipped in [`presets/ETS2_ATS2.ini`](presets/ETS2_ATS2.ini) (`neuralnet` + `accela` + `libevdev` + tray enabled; on Windows/macOS, switch Output to `freetrack` or your preferred protocol).
 
 ### Building & Installing on Linux
 
@@ -70,6 +70,12 @@ chmod +x ~/.local/bin/opentrack
 
 1. Select **`ETS2_ATS2.ini`** in the **Profile** dropdown (pre-configured with `neuralnet`, `accela`, `libevdev`, tray enabled, and `-` / `.` hotkeys).
 2. Open **Options → Output** to set **Language** and **Tray icon** (**Default**, **Monochrome (Light)**, or **Monochrome (Dark)**).
+
+### Building on Windows & macOS
+
+All fork UI features (tray icon options, language switcher, European locales, translatable preview labels) also build and work on Windows and macOS:
+- **Windows**: build with MS Visual Studio 2017+ or mingw-w64 (see [Visual C++ build instructions](https://github.com/opentrack/opentrack/wiki/Building-under-MS-Visual-C---2017-and-later)).
+- **macOS**: see [docs/macos-build.md](docs/macos-build.md).
 
 ### Repository Branches
 
