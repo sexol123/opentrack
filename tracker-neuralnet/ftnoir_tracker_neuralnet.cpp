@@ -863,8 +863,8 @@ NeuralNetDialog::NeuralNetDialog() : trans_calib_(1, 0)
         connect(ui_.low_light_clahe_slider, &QSlider::valueChanged, this, update_ll_ui);
         connect(ui_.low_light_threshold_slider, &QSlider::valueChanged, this, update_ll_ui);
         connect(ui_.low_light_default_btn, &QPushButton::clicked, this, [this]() {
-            ui_.low_light_gamma_slider->setValue(55);
-            ui_.low_light_clahe_slider->setValue(20);
+            ui_.low_light_gamma_slider->setValue(65);
+            ui_.low_light_clahe_slider->setValue(15);
             ui_.low_light_threshold_slider->setValue(95);
         });
         update_ll_ui();

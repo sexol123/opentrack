@@ -97,7 +97,11 @@ void normalize_brightness(const cv::Mat& frame, cv::Mat& out)
 
 static void enhance_low_light(const cv::Mat& src, cv::Mat& dst, double gamma, double clahe_clip)
 {
-    const cv::Mat* cur = &src;
+    // Smooth high-ISO webcam grain first while keeping facial edges sharp
+    cv::Mat denoised;
+    cv::bilateralFilter(src, denoised, 5, 30, 30);
+
+    const cv::Mat* cur = &denoised;
     cv::Mat gamma_corrected;
 
     if (gamma < 0.99)
@@ -113,23 +117,19 @@ static void enhance_low_light(const cv::Mat& src, cv::Mat& dst, double gamma, do
             for (int i = 0; i < 256; ++i)
                 p[i] = cv::saturate_cast<uchar>(std::pow(i / 255.0, g) * 255.0);
         }
-        cv::LUT(src, gamma_lut, gamma_corrected);
+        cv::LUT(*cur, gamma_lut, gamma_corrected);
         cur = &gamma_corrected;
     }
 
     if (clahe_clip > 0.05)
     {
-        thread_local cv::Ptr<cv::CLAHE> clahe = cv::createCLAHE(2.0, cv::Size(8, 8));
+        thread_local cv::Ptr<cv::CLAHE> clahe = cv::createCLAHE(1.5, cv::Size(8, 8));
         clahe->setClipLimit(std::clamp(clahe_clip, 0.1, 10.0));
         clahe->apply(*cur, dst);
     }
-    else if (cur == &gamma_corrected)
-    {
-        dst = std::move(gamma_corrected);
-    }
     else
     {
-        src.copyTo(dst);
+        cur->copyTo(dst);
     }
 }
 

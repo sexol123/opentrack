@@ -410,7 +410,7 @@ Don't roll or change position.</string>
             <number>5</number>
            </property>
            <property name="value">
-            <number>55</number>
+            <number>65</number>
            </property>
            <property name="orientation">
             <enum>Qt::Orientation::Horizontal</enum>
@@ -426,7 +426,7 @@ Don't roll or change position.</string>
             </size>
            </property>
            <property name="text">
-            <string notr="true">0.55</string>
+            <string notr="true">0.65</string>
            </property>
            <property name="alignment">
             <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignVCenter</set>
@@ -455,7 +455,7 @@ Don't roll or change position.</string>
             <number>5</number>
            </property>
            <property name="value">
-            <number>20</number>
+            <number>15</number>
            </property>
            <property name="orientation">
             <enum>Qt::Orientation::Horizontal</enum>
@@ -471,7 +471,7 @@ Don't roll or change position.</string>
             </size>
            </property>
            <property name="text">
-            <string notr="true">2.0</string>
+            <string notr="true">1.5</string>
            </property>
            <property name="alignment">
             <set>Qt::AlignmentFlag::AlignRight|Qt::AlignmentFlag::AlignVCenter</set>
