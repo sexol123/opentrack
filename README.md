@@ -1,5 +1,42 @@
 [<img src="https://github.com/opentrack/opentrack/actions/workflows/cmake.yml/badge.svg">](https://github.com/opentrack/opentrack/actions/workflows/cmake.yml)
 
+# opentrack (Linux / Wayland Custom Fork)
+
+This is a Linux-focused fork of [opentrack/opentrack](https://github.com/opentrack/opentrack) (`custom-linux` branch), tailored for modern Linux desktops (KDE Plasma 6 / Wayland) and simulation games such as **Euro Truck Simulator 2** and **American Truck Simulator** via `neuralnet` + `accela` + `libevdev`.
+
+## What's Added in This Fork
+
+- **Wayland Global Shortcuts (`evdev`)**: Passive `/dev/input/event*` listener when running on Wayland (`QGuiApplication::platformName() != "xcb"`), supporting single keys (e.g. `-`, `.`), modifiers, and held shortcuts across fullscreen/Steam/Proton games without stealing keystrokes. *(Requires membership in the `input` group.)*
+- **Monochrome Tray Icon Options**: Choose between **Default**, **Monochrome (Light)**, and **Monochrome (Dark)** tray icons under **Options → Minimize to tray** to match dark or light desktop panels.
+- **UI Language Switcher & Expanded European Locales**:
+  - Replaced the localization toggle with a **Language (restart required)** selector in **Options** (`System default`, `English`, `Deutsch`, `Español`, `Français`, `Italiano`, `Nederlands`, `Polski`, `Português`, `Русский`, `Svenska`, `Українська`, `中文 (简体)`).
+  - Added `es_ES`, `fr_FR`, `it_IT`, `pt_PT`, and `uk_UA` translations, completed core `ru_RU` translations, and made the preview labels (`TRACKING NOT STARTED` / `NO VIDEO`) translatable.
+- **Ready-to-Use `ETS2_ATS2.ini` Preset**: Shipped in [`presets/ETS2_ATS2.ini`](presets/ETS2_ATS2.ini) (`neuralnet` + `accela` + `libevdev` + tray enabled).
+
+### Building & Installing on Linux
+
+```bash
+git clone https://github.com/sexol123/opentrack.git
+cd opentrack
+cmake -B build -DCMAKE_BUILD_TYPE=RELEASE
+cmake --build build --target install -j"$(nproc)"
+```
+
+The installed build is placed in `build/install/` (or your `CMAKE_INSTALL_PREFIX`).
+
+For Wayland global shortcuts and `libevdev` virtual joystick output, ensure your user has access to `/dev/input/event*` and `/dev/input/uinput`:
+```bash
+sudo usermod -aG input "$USER"
+```
+
+### Repository Branches
+
+- `custom-linux` *(default)* — integrated Linux build with all features, fixes, and `ETS2_ATS2.ini` preset.
+- `master` — clean mirror of upstream `opentrack/opentrack`.
+- `feat/*` & `fix/*` — isolated branches for upstream pull requests (`feat/tray-icon-style`, `feat/i18n-localization`, `fix/wayland-global-shortcuts`).
+
+---
+
 ## Intro
 
 opentrack is a program for tracking user's head rotation and transmitting it to flight simulation software and military-themed video games. Project home is located at <<https://github.com/opentrack/opentrack>>.
