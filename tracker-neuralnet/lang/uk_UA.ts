@@ -53,11 +53,15 @@ Don't roll or change position.</source>
     </message>
     <message>
         <source>Low-light boost</source>
-        <translation type="unfinished" />
+        <translation>Підсилення в темряві</translation>
+    </message>
+    <message>
+        <source>Mode</source>
+        <translation>Режим</translation>
     </message>
     <message>
         <source>Apply gamma and local contrast (CLAHE) enhancement before inference to improve tracking in dark rooms.</source>
-        <translation type="unfinished" />
+        <translation>Застосовувати гамма-корекцію та локальний контраст (CLAHE) перед нейромережею для кращого відстеження в темній кімнаті.</translation>
     </message>
     <message>
         <source>Off</source>
@@ -70,6 +74,38 @@ Don't roll or change position.</source>
     <message>
         <source>Always on</source>
         <translation>Увімк. (завжди)</translation>
+    </message>
+    <message>
+        <source>Reset Gamma, Contrast (CLAHE), and Auto threshold to their default values.</source>
+        <translation>Скинути Гаму, Контраст (CLAHE) та Поріг авторежиму до значень за замовчуванням.</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>За замовчуванням</translation>
+    </message>
+    <message>
+        <source>Gamma</source>
+        <translation>Гама</translation>
+    </message>
+    <message>
+        <source>Lower values brighten dark shadows more strongly (1.00 = no gamma).</source>
+        <translation>Менші значення сильніше освітлюють тіні (1.00 = без гами).</translation>
+    </message>
+    <message>
+        <source>Contrast (CLAHE)</source>
+        <translation>Контраст (CLAHE)</translation>
+    </message>
+    <message>
+        <source>Local contrast enhancement strength (0.0 = disabled).</source>
+        <translation>Сила локального підсилення контрасту (0.0 = вимкнено).</translation>
+    </message>
+    <message>
+        <source>Auto threshold</source>
+        <translation>Поріг авторежиму</translation>
+    </message>
+    <message>
+        <source>Brightness threshold (0-255) below which Auto mode activates.</source>
+        <translation>Поріг яскравості (0–255), нижче якого вмикається авторежим.</translation>
     </message>
     <message>
         <source>Face Crop Options:</source>
@@ -156,7 +192,7 @@ Don't roll or change position.</source>
     <name>neuralnet_tracker_ns::NeuralNetDialog</name>
     <message>
         <source>Default</source>
-        <translation type="unfinished" />
+        <translation>За замовчуванням</translation>
     </message>
     <message>
         <source>Tracker Offline</source>

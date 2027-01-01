@@ -58,11 +58,15 @@ Don't roll or change position.</source>
     </message>
     <message>
         <source>Low-light boost</source>
-        <translation type="unfinished" />
+        <translation>Усиление в темноте</translation>
+    </message>
+    <message>
+        <source>Mode</source>
+        <translation>Режим</translation>
     </message>
     <message>
         <source>Apply gamma and local contrast (CLAHE) enhancement before inference to improve tracking in dark rooms.</source>
-        <translation type="unfinished" />
+        <translation>Применять гамма-коррекцию и локальный контраст (CLAHE) перед нейросетью для улучшения отслеживания в тёмной комнате.</translation>
     </message>
     <message>
         <source>Off</source>
@@ -75,6 +79,38 @@ Don't roll or change position.</source>
     <message>
         <source>Always on</source>
         <translation>Вкл. (всегда)</translation>
+    </message>
+    <message>
+        <source>Reset Gamma, Contrast (CLAHE), and Auto threshold to their default values.</source>
+        <translation>Сбросить Гамму, Контраст (CLAHE) и Порог авто-режима к значениям по умолчанию.</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>По умолчанию</translation>
+    </message>
+    <message>
+        <source>Gamma</source>
+        <translation>Гамма</translation>
+    </message>
+    <message>
+        <source>Lower values brighten dark shadows more strongly (1.00 = no gamma).</source>
+        <translation>Меньшие значения сильнее осветляют тени (1.00 = без гаммы).</translation>
+    </message>
+    <message>
+        <source>Contrast (CLAHE)</source>
+        <translation>Контраст (CLAHE)</translation>
+    </message>
+    <message>
+        <source>Local contrast enhancement strength (0.0 = disabled).</source>
+        <translation>Сила локального усиления контраста (0.0 = выключено).</translation>
+    </message>
+    <message>
+        <source>Auto threshold</source>
+        <translation>Порог авто-режима</translation>
+    </message>
+    <message>
+        <source>Brightness threshold (0-255) below which Auto mode activates.</source>
+        <translation>Порог яркости (0–255), ниже которого включается авто-режим.</translation>
     </message>
     <message>
         <source>Face Crop Options:</source>

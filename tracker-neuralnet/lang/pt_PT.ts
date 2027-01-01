@@ -53,11 +53,15 @@ Don't roll or change position.</source>
     </message>
     <message>
         <source>Low-light boost</source>
-        <translation type="unfinished" />
+        <translation>Realce com pouca luz</translation>
+    </message>
+    <message>
+        <source>Mode</source>
+        <translation>Modo</translation>
     </message>
     <message>
         <source>Apply gamma and local contrast (CLAHE) enhancement before inference to improve tracking in dark rooms.</source>
-        <translation type="unfinished" />
+        <translation>Aplica correção gama e contraste local (CLAHE) antes da inferência para melhorar o rastreamento em divisões escuras.</translation>
     </message>
     <message>
         <source>Off</source>
@@ -70,6 +74,38 @@ Don't roll or change position.</source>
     <message>
         <source>Always on</source>
         <translation>Sempre ativo</translation>
+    </message>
+    <message>
+        <source>Reset Gamma, Contrast (CLAHE), and Auto threshold to their default values.</source>
+        <translation>Repõe Gama, Contraste (CLAHE) e Limiar automático para os valores predefinidos.</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>Predefinido</translation>
+    </message>
+    <message>
+        <source>Gamma</source>
+        <translation>Gama</translation>
+    </message>
+    <message>
+        <source>Lower values brighten dark shadows more strongly (1.00 = no gamma).</source>
+        <translation>Valores mais baixos clareiam mais as sombras escuras (1.00 = sem gama).</translation>
+    </message>
+    <message>
+        <source>Contrast (CLAHE)</source>
+        <translation>Contraste (CLAHE)</translation>
+    </message>
+    <message>
+        <source>Local contrast enhancement strength (0.0 = disabled).</source>
+        <translation>Intensidade do contraste local (0.0 = desativado).</translation>
+    </message>
+    <message>
+        <source>Auto threshold</source>
+        <translation>Limiar automático</translation>
+    </message>
+    <message>
+        <source>Brightness threshold (0-255) below which Auto mode activates.</source>
+        <translation>Limiar de brilho (0-255) abaixo do qual o modo Automático é ativado.</translation>
     </message>
     <message>
         <source>Face Crop Options:</source>
@@ -156,7 +192,7 @@ Don't roll or change position.</source>
     <name>neuralnet_tracker_ns::NeuralNetDialog</name>
     <message>
         <source>Default</source>
-        <translation type="unfinished" />
+        <translation>Predefinido</translation>
     </message>
     <message>
         <source>Tracker Offline</source>
