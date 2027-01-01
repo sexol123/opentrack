@@ -399,10 +399,6 @@ Press &quot;clear calibration&quot; to remove any calibration data pertaining to
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <source>Disable user interface localization</source>
-        <translation>Использовать английский интерфейс</translation>
-    </message>
-    <message>
         <source>Tracker</source>
         <translation type="unfinished"></translation>
     </message>
@@ -461,6 +457,22 @@ Press &quot;clear calibration&quot; to remove any calibration data pertaining to
     <message>
         <source>System default</source>
         <translation>Системный по умолчанию</translation>
+    </message>
+    <message>
+        <source>Tray icon</source>
+        <translation>Иконка в трее</translation>
+    </message>
+    <message>
+        <source>Default</source>
+        <translation>По умолчанию</translation>
+    </message>
+    <message>
+        <source>Monochrome (Light)</source>
+        <translation>Монохромная (светлая)</translation>
+    </message>
+    <message>
+        <source>Monochrome (Dark)</source>
+        <translation>Монохромная (тёмная)</translation>
     </message>
 </context>
 <context>
