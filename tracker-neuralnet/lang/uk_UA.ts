@@ -52,6 +52,26 @@ Don't roll or change position.</source>
         <translation>Внутрішній фільтр шуму</translation>
     </message>
     <message>
+        <source>Low-light boost</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Apply gamma and local contrast (CLAHE) enhancement before inference to improve tracking in dark rooms.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Вимк.</translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <translation>Авто</translation>
+    </message>
+    <message>
+        <source>Always on</source>
+        <translation>Увімк. (завжди)</translation>
+    </message>
+    <message>
         <source>Face Crop Options:</source>
         <translation>Параметри кадрування обличчя:</translation>
     </message>

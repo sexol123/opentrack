@@ -111,6 +111,15 @@ static void enhance_low_light(const cv::Mat& src, cv::Mat& dst)
     clahe->apply(gamma_corrected, dst);
 }
 
+static bool should_apply_low_light(const cv::Mat& frame, int mode)
+{
+    if (mode == 2)
+        return true;
+    if (mode == 1)
+        return find_input_intensity_quantile(frame, 90) < 95;
+    return false;
+}
+
 Localizer::Localizer(Ort::MemoryInfo& allocator_info, Ort::Session&& session)
     : session_{ std::move(session) }, scaled_frame_(INPUT_IMG_HEIGHT, INPUT_IMG_WIDTH, CV_8U), input_mat_(INPUT_IMG_HEIGHT, INPUT_IMG_WIDTH, CV_32F)
 {
@@ -124,12 +133,12 @@ Localizer::Localizer(Ort::MemoryInfo& allocator_info, Ort::Session&& session)
     output_val_ = Ort::Value::CreateTensor<float>(allocator_info, results_.data(), results_.size(), output_shape, 2);
 }
 
-std::pair<float, cv::Rect2f> Localizer::run(const cv::Mat& frame, bool low_light)
+std::pair<float, cv::Rect2f> Localizer::run(const cv::Mat& frame, int low_light_mode)
 {
     auto p = input_mat_.ptr(0);
 
     cv::resize(frame, scaled_frame_, { INPUT_IMG_WIDTH, INPUT_IMG_HEIGHT }, 0, 0, cv::INTER_AREA);
-    if (low_light)
+    if (should_apply_low_light(scaled_frame_, low_light_mode))
     {
         enhance_low_light(scaled_frame_, enhanced_frame_);
         normalize_brightness(enhanced_frame_, input_mat_);
@@ -291,7 +300,7 @@ PoseEstimator::PoseEstimator(Ort::MemoryInfo& allocator_info, Ort::Session&& ses
     assert(output_names_.size() == output_val_.size());
 }
 
-std::optional<PoseEstimator::Face> PoseEstimator::run(const cv::Mat& frame, const cv::Rect& box, bool low_light)
+std::optional<PoseEstimator::Face> PoseEstimator::run(const cv::Mat& frame, const cv::Rect& box, int low_light_mode)
 {
     cv::Mat cropped;
 
@@ -313,7 +322,7 @@ std::optional<PoseEstimator::Face> PoseEstimator::run(const cv::Mat& frame, cons
 
     cv::resize(cropped, scaled_frame_, scaled_frame_.size(), 0, 0, cv::INTER_AREA);
 
-    if (low_light)
+    if (should_apply_low_light(scaled_frame_, low_light_mode))
     {
         enhance_low_light(scaled_frame_, enhanced_frame_);
         normalize_brightness(enhanced_frame_, input_mat_);

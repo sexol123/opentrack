@@ -52,6 +52,26 @@ Don't roll or change position.</source>
         <translation>Filtro de ruido interno</translation>
     </message>
     <message>
+        <source>Low-light boost</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Apply gamma and local contrast (CLAHE) enhancement before inference to improve tracking in dark rooms.</source>
+        <translation type="unfinished" />
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Desactivado</translation>
+    </message>
+    <message>
+        <source>Auto</source>
+        <translation>Automático</translation>
+    </message>
+    <message>
+        <source>Always on</source>
+        <translation>Siempre activado</translation>
+    </message>
+    <message>
         <source>Face Crop Options:</source>
         <translation>Opciones de recorte facial:</translation>
     </message>
